@@ -181,6 +181,17 @@ verifican que hayan tocado alguna fila.
 
 ---
 
+## Pedidos validados en la base
+
+El checkout manda sólo productos y cantidades a `create_order`; precio, costo,
+descuento y total los calcula la base. Hay un tope de 5 pedidos cada 10 minutos
+por conexión y 60 en total. El público ya no lee el costo de los productos.
+
+Orden para aplicarlo: 1) `supabase/migrations/01_pedidos_validados.sql`,
+2) publicar esta versión, 3) `supabase/migrations/02_cerrar_escritura_directa.sql`.
+
+---
+
 ## Cómo probar el proyecto localmente
 
 El contenedor de Claude **no llega a `supabase.co` ni a `vercel.app`** (el proxy

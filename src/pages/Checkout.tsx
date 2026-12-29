@@ -26,7 +26,7 @@ export default function Checkout() {
   // la pantalla final y el mensaje de WhatsApp dirían $0.
   const [placedTotal, setPlacedTotal] = useState(0)
   // B3: order number generated once, never re-created on re-render
-  const orderNum = useRef(`AGN-${Math.floor(1000 + Math.random() * 9000)}`)
+  const orderNum = useRef(`AGN-${crypto.randomUUID().slice(0, 6).toUpperCase()}`)
 
   if (entries.length === 0 && !done) return <Navigate to="/carrito" replace />
 

@@ -4811,3 +4811,22 @@ html[data-theme='dark'] .hero__mascot {
     order: 3;
   }
 }
+
+/* ==== Pantallas táctiles ==== */
+/* Con menos de 16px, Safari de iPhone hace zoom al tocar un campo. Los enlaces
+   sueltos ganan alto para poder acertarles con el dedo. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  .footer a,
+  .crumbs a,
+  .section__link,
+  .admin-login__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

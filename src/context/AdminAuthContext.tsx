@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { getAuth, type AdminSession } from '../lib/auth'
+import { useCatalog } from './CatalogContext'
 
 interface AdminAuthValue {
   session: AdminSession | null
@@ -11,14 +12,18 @@ const Ctx = createContext<AdminAuthValue | null>(null)
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const auth = getAuth()
+  const { reload } = useCatalog()
   const [session, setSession] = useState<AdminSession | null>(() => auth.current())
 
   const signIn = useCallback(
     async (email: string, password: string) => {
       const s = await auth.signIn(email, password)
+      // El catálogo público no trae el costo: se vuelve a leer con la sesión
+      // antes de abrir el panel, para que editar un producto no lo borre.
+      await reload()
       setSession(s)
     },
-    [auth],
+    [auth, reload],
   )
 
   const signOut = useCallback(async () => {
