@@ -191,7 +191,8 @@ notify pgrst, 'reload schema';
 --      figura en las políticas de arriba, marcando "Auto Confirm User".
 --   2. Cargá VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en tu .env y en el
 --      hosting (las VITE_* se hornean en el build: hay que redeployar).
---   3. Corré supabase/seed.sql para cargar el catálogo.
+--   3. Corré supabase/seed.sql para cargar el catálogo y después, en orden,
+--      los archivos de supabase/migrations.
 --   4. Authentication → Providers → Email: desactivá "Allow new users to
 --      sign up". Ya no es la única defensa —las políticas validan el email—
 --      pero evita que se acumulen cuentas basura.

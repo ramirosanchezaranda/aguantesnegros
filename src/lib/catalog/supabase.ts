@@ -8,7 +8,7 @@ import {
   type Product,
 } from '../../data/catalog'
 import { compressImage } from '../images'
-import { publicStorageUrl, restUrl, sbAdminHeaders, sbHeaders, storageUrl } from '../supabase'
+import { freshAccessToken, publicStorageUrl, restUrl, sbAdminHeaders, sbHeaders, storageUrl } from '../supabase'
 import type { CatalogRepo } from './types'
 
 /* Columnas en Postgres (snake_case) <-> tipos de la app (camelCase). */
@@ -30,10 +30,14 @@ interface ProductRow {
   stock: number | null
   image_urls: string[] | null
   colors: string[] | null
-  cost: number | null
+  cost?: number | null
   /** Columna de la primera versión, con una sola foto. Se lee por compatibilidad. */
   image_url?: string | null
 }
+
+/** Lo que ve la tienda. Falta `cost` a propósito: sólo lo lee el panel. */
+const PUBLIC_COLUMNS =
+  'slug,name,brand,price,compare_at,category,art,rating,reviews,badge,featured,description,specs,stock,colors,image_urls'
 
 /** Bucket público donde viven las fotos de producto. */
 const IMAGE_BUCKET = 'product-images'
@@ -129,7 +133,8 @@ export function createSupabaseRepo(): CatalogRepo {
     }),
 
     async listProducts() {
-      const res = await fetch(restUrl('products?select=*&order=name.asc'), { headers: await sbHeaders() })
+      const columns = (await freshAccessToken()) ? '*' : PUBLIC_COLUMNS
+      const res = await fetch(restUrl(`products?select=${columns}&order=name.asc`), { headers: await sbHeaders() })
       await ensureOk(res, 'Listar productos')
       return ((await res.json()) as ProductRow[]).map(rowToProduct)
     },

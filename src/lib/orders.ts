@@ -104,22 +104,18 @@ export async function saveOrder(order: Order): Promise<void> {
     }
     return
   }
-  const res = await fetch(restUrl('orders'), {
+  // Van los productos y las cantidades, no los importes: precio, costo,
+  // descuento y total los calcula la base (supabase/migrations).
+  const res = await fetch(restUrl('rpc/create_order'), {
     method: 'POST',
     headers: await sbHeaders(),
     body: JSON.stringify({
-      id: order.id,
-      created_at: order.createdAt,
-      items: order.items,
-      subtotal: order.subtotal,
-      discount: order.discount,
-      shipping: order.shipping,
-      total: order.total,
-      coupon: order.coupon ?? null,
-      customer: order.customer ?? null,
-      shipping_method: order.shippingMethod ?? null,
-      payment_method: order.paymentMethod ?? null,
-      address: order.address ?? null,
+      p_id: order.id,
+      p_items: order.items.map(({ slug, qty }) => ({ slug, qty })),
+      p_coupon: order.coupon ?? null,
+      p_customer: order.customer ?? null,
+      p_payment_method: order.paymentMethod ?? null,
+      p_address: order.address ?? null,
     }),
   })
   if (!res.ok) {

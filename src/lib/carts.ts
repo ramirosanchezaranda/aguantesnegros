@@ -77,15 +77,10 @@ export async function trackCart(items: CartLine[], subtotal: number): Promise<vo
     return
   }
   try {
-    await fetch(restUrl('carts?on_conflict=id'), {
+    await fetch(restUrl('rpc/track_cart'), {
       method: 'POST',
-      headers: await sbHeaders({ Prefer: 'resolution=merge-duplicates' }),
-      body: JSON.stringify({
-        id: cart.id,
-        updated_at: cart.updatedAt,
-        items: cart.items,
-        subtotal: cart.subtotal,
-      }),
+      headers: await sbHeaders(),
+      body: JSON.stringify({ p_id: cart.id, p_items: items.map(({ slug, qty }) => ({ slug, qty })) }),
     })
   } catch {
     /* medición perdida, sin consecuencias para el usuario */
@@ -114,10 +109,10 @@ export async function markCartConverted(): Promise<void> {
     return
   }
   try {
-    await fetch(restUrl(`carts?id=eq.${encodeURIComponent(id)}`), {
-      method: 'PATCH',
+    await fetch(restUrl('rpc/track_cart'), {
+      method: 'POST',
       headers: await sbHeaders(),
-      body: JSON.stringify({ converted_at: convertedAt }),
+      body: JSON.stringify({ p_id: id, p_items: null, p_converted: true }),
     })
   } catch {
     /* medición perdida */
